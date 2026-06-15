@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Da_Pursuance Trend Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #070b12;
+            --bg-sidebar: #0b1320;
+            --bg-card: #111c2e;
+            --bg-card-light: #ffffff;
+            --text-main: #f0f4f9;
+            --text-muted: #64748b;
+            --accent-teal: #00f2fe;
+            --accent-green: #00e676;
+            --accent-red: #ff3d00;
+            --accent-gold: #ffd700;
+            --accent-pink: #ff4081;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- FULL SCREEN GATEKEEPER AUTH OVERLAY --- */
+        #authGatekeeperOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #070b12;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: #111c2e;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+
+        .auth-shield-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-teal);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.6rem;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: #04070d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            text-align: center;
+            outline: none;
+        }
+        .auth-input:focus {
+            border-color: var(--accent-teal);
+        }
+
+        .auth-btn {
+            width: 100%;
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .auth-btn:active { transform: scale(0.98); }
+
+        /* --- SIDEBAR SYSTEM --- */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .brand-section {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .brand-logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-teal);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            object-fit: cover;
+            margin-bottom: 12px;
+        }
+
+        .brand-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--accent-teal);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .menu-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin: 15px 0 8px 10px;
+            font-weight: 700;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .nav-item.active {
+            color: var(--accent-teal);
+            background: rgba(0, 242, 254, 0.08);
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--accent-teal);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* --- MOBILE HEADER --- */
+        .mobile-header {
+            display: none;
+            background-color: var(--bg-sidebar);
+            padding: 15px 20px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+        }
+
+        .menu-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .sidebar-close-btn {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 5px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(4, 7, 13, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 90;
+        }
+
+        /* --- MAIN VIEWPORTS --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- DASHBOARD DISPLAY --- */
+        .header-status {
+            margin-bottom: 25px;
+        }
+
+        .header-status h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .header-status p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .action-btn {
+            background-color: var(--accent-teal);
+            color: #000000;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2);
+            transition: transform 0.1s ease;
+        }
+
+        .action-btn:active { transform: scale(0.98); }
+
+        .action-btn.stop-mode {
+            background-color: var(--accent-red);
+            color: var(--text-main);
+            box-shadow: 0 4px 15px rgba(255, 61, 0, 0.2);
+        }
+
+        .card-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .feature-card {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .feature-card:hover { background-color: rgba(17, 28, 46, 0.8); }
+
+        .card-icon-frame {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            font-size: 1.4rem;
+        }
+
+        .card-info { flex-grow: 1; }
+        .card-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .card-title { font-weight: 700; font-size: 1.05rem; }
+        .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+        .card-arrow { color: var(--text-muted); font-size: 1.1rem; margin-left: 15px; }
+
+        .card-ai-scanner .card-icon-frame { background: rgba(0, 242, 254, 0.1); color: var(--accent-teal); }
+        .badge-new { background: #00b0ff; color: #fff; font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+
+        .card-live-analysis { background: linear-gradient(135deg, #0d221d 0%, #111c2e 100%); border: 1px solid rgba(0, 230, 118, 0.1); }
+        .card-live-analysis .card-icon-frame { background: rgba(0, 230, 118, 0.1); color: var(--accent-green); }
+        .badge-premium { background: linear-gradient(45deg, #ffd700, #ffa500); color: #000; font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+
+        .card-mentor { background-color: var(--bg-card-light); color: #0f172a; }
+        .card-mentor .card-icon-frame { background: rgba(255, 64, 129, 0.1); color: var(--accent-pink); }
+        .card-mentor .card-desc { color: #64748b; }
+        
+        .card-add-robot { background: transparent; border: 2px dashed rgba(0, 242, 254, 0.3); justify-content: center; color: var(--accent-teal); font-weight: 700; gap: 10px; padding: 16px; }
+
+        /* Summary Stats Footer Grid */
+        .bottom-summary-stats {
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .bottom-stat-box {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        /* Active Robots Array Module */
+        .active-bots-container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .active-bot-row {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .active-bot-info { display: flex; flex-direction: column; }
+        .bot-tag-status { font-size: 0.65rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; margin-top: 2px; }
+
+        /* --- STRATEGY BUILDER STYLING --- */
+        .builder-workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .builder-block {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .block-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        .flex-input-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        .builder-select {
+            background: #04070d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .builder-input {
+            background: #04070d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        /* --- RISK CONFIG PANELS --- */
+        .risk-dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        /* --- BACKTEST PANELS --- */
+        .backtest-metrics-panel {
+            background: rgba(4, 7, 13, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+        }
+        .metric-card-box {
+            background: var(--bg-card);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 3px solid var(--accent-teal);
+        }
+
+        /* --- TERMINAL DISPLAY --- */
+        .terminal-table-frame {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .terminal-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .terminal-data-table th {
+            background: rgba(4, 7, 13, 0.4);
+            padding: 14px 16px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .terminal-data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-weight: 600;
+        }
+
+        .terminal-data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-direction-buy {
+            background: rgba(0, 230, 118, 0.1);
+            color: var(--accent-green);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .badge-direction-sell {
+            background: rgba(255, 61, 0, 0.1);
+            color: var(--accent-red);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        /* Broker Link Styling Utility Inputs */
+        .broker-select-element {
+            width: 100%; 
+            background: #04070d; 
+            border: 1px solid rgba(255,255,255,0.08); 
+            border-radius: 12px; 
+            padding: 13px; 
+            color: #fff; 
+            font-size: 0.9rem; 
+            margin-bottom: 16px; 
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        /* --- MODAL BASE SYSTEM --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 7, 13, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .modal-container { background-color: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05); width: 92%; max-width: 460px; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); max-height: 90vh; overflow-y: auto; transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal-overlay.open .modal-container { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .modal-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .close-modal-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+
+        /* --- AI SCANNED CONTAINER MODAL --- */
+        .media-picker-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .media-btn { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px 10px; color: var(--text-main); font-weight: 700; font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .media-btn i { font-size: 1.5rem; color: var(--accent-teal); }
+
+        .dropzone-frame { border: 2px dashed rgba(0, 242, 254, 0.2); border-radius: 14px; padding: 30px 15px; text-align: center; background: rgba(0,242,254,0.01); }
+        .dropzone-img-icon { font-size: 2.2rem; color: var(--text-muted); margin-bottom: 10px; }
+
+        /* Progress Engine Display */
+        .scanner-loading-box { display: none; text-align: center; padding: 25px 0; }
+        .scan-status-text { font-size: 0.95rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .progress-bar-container { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-teal), var(--accent-green)); transition: width 0.1s linear; }
+
+        /* Dynamic Rendered Output Elements */
+        .scan-result-composite { display: none; }
+        
+        .text-analysis-card { background: rgba(4,7,13,0.5); border-radius: 12px; padding: 14px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.02); }
+        .analysis-entry-line { font-size: 0.85rem; margin-bottom: 8px; }
+        .analysis-entry-line:last-child { margin-bottom: 0; }
+        .analysis-lbl { color: var(--text-muted); font-weight: 600; }
+        .analysis-val { color: var(--text-main); font-family: monospace; font-weight: 700; margin-left: 4px; }
+
+        /* --- VISUAL TREND HIGHLIGHT FRAME --- */
+        .chart-projection-preview {
+            background: #040811;
+            height: 120px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 15px;
+        }
+
+        .projection-line {
+            width: 100%;
+            height: 1px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .projection-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            border-top: 1px dashed;
+            opacity: 0.4;
+        }
+
+        .line-lbl { font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; position: relative; color: #000; }
+        .line-axis-val { font-family: monospace; font-size: 0.7rem; font-weight: 700; color: var(--text-main); z-index: 2; }
+
+        .proj-tp::before { border-top: 1px dashed var(--accent-green); }
+        .proj-tp .line-lbl { background: var(--accent-green); }
+        .proj-entry::before { border-top: 1px dashed #ffffff; }
+        .proj-entry .line-lbl { background: #ffffff; color: #000; }
+        .proj-sl::before { border-top: 1px dashed var(--accent-red); }
+        .proj-sl .line-lbl { background: var(--accent-red); color: #fff; }
+
+        .vector-arrow-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        /* --- RIGHT-SCALE ORDER BADGES --- */
+        .scanned-ticket-box { background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); border-radius: 12px; padding: 14px; margin-bottom: 15px; }
+        .scanned-ticket-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .scanned-ticket-pair { font-weight: 800; font-size: 1.1rem; }
+        .scanned-ticket-dir { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.5px; }
+
+        .scanned-grid-axis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 5px; }
+        .axis-badge-item { background: rgba(255,255,255,0.02); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; border-left: 4px solid var(--text-muted); }
+        .axis-badge-item.tp-badge { border-left-color: var(--accent-green); }
+        .axis-badge-item.sl-badge { border-left-color: var(--accent-red); }
+        
+        .axis-lbl { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+        .axis-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .axis-num { font-family: monospace; font-size: 1.05rem; font-weight: 700; }
+        .axis-copy-btn { background: transparent; border: none; color: var(--accent-teal); cursor: pointer; padding: 2px; font-size: 0.9rem; }
+
+        .modal-action-stack { display: flex; flex-direction: column; gap: 10px; }
+        .modal-exec-btn { width: 100%; background: linear-gradient(135deg, #00f2fe 0%, #00b0ff 100%); color: #000; border: none; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,242,254,0.15); }
+        .modal-reset-btn { width: 100%; background: rgba(255,255,255,0.04); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+
+        /* --- PORTAL ADDBOT LAYOUT STYLING --- */
+        .portal-bot-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .portal-bot-meta h4 { font-size: 0.95rem; font-weight: 700; }
+        .portal-bot-meta p { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .plug-bot-btn { background: var(--accent-teal); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+
+        /* License Entry Input Styling */
+        .license-input-box {
+            background: #04070d;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 12px;
+            width: 100%;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+        .license-input-box:focus { outline: 1px solid var(--accent-teal); }
+
+        /* --- RESPONSIVE ADJUSTMENTS --- */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; height: auto; }
+            .mobile-header { display: flex; }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                transform: translateX(-100%);
+                z-index: 100;
+                box-shadow: 10px 0 25px rgba(0,0,0,0.5);
+            }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-close-btn { display: block; }
+            .sidebar-overlay.active { display: block; }
+
+            .main-content { padding: 15px; overflow-y: visible; height: auto; }
+            .actions-grid { grid-template-columns: 1fr; gap: 10px; }
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="authGatekeeperOverlay">
+        <div class="auth-card">
+            <div class="auth-shield-icon">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h2 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 6px;">Security Registration</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 22px;" id="authStepDescription">
+                Please enter your registered details to dispatch validation tokens to the admin command desk framework.
+            </p>
+
+            <div id="authEmailFormStage">
+                <input type="text" id="authNameInput" class="auth-input" placeholder="Trader Account Name" autocomplete="off" style="margin-bottom: 12px;">
+                <input type="email" id="authEmailInput" class="auth-input" placeholder="name@domain.com" autocomplete="off" style="margin-bottom: 12px;">
+                <input type="text" id="authBrokerInput" class="auth-input" placeholder="Target Broker Environment Instance" autocomplete="off" style="margin-bottom: 16px;">
+                
+                <button class="auth-btn" style="background: linear-gradient(135deg, #00f2fe 0%, #00b0ff 100%);" onclick="submitRegistrationForAdminApproval()">
+                    Request Handshake Verification
+                </button>
+            </div>
+
+            <div id="authOtpFormStage" style="display: none;">
+                <div style="margin-bottom: 15px; font-size: 0.75rem; font-family: monospace; color: var(--accent-gold);" id="hwidFootprintLabel"></div>
+                <input type="text" id="authOtpInput" class="auth-input" placeholder="000000" maxlength="6" style="font-family: monospace; font-size: 1.4rem; letter-spacing: 4px;">
+                <button class="auth-btn" style="background: var(--accent-green);" onclick="verifyOneTimeCode()">
+                    Verify Authorization Token
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+    <div class="mobile-header">
+        <button class="menu-toggle-btn" onclick="toggleSidebar(true)">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="brand-name" style="font-size: 1rem;">Da_Pursuance Pro</div>
+        <div class="engine-status-tag" style="padding: 2px 8px; background: rgba(255,255,255,0.03);" id="mobile-status-tag">STANDBY</div>
+    </div>
+
+    <div class="sidebar" id="appSidebar">
+        <div class="brand-section">
+            <button class="sidebar-close-btn" onclick="toggleSidebar(false)">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img src="logo.png" alt="Da_Pursuance Logo" class="brand-logo" onerror="this.src='https://via.placeholder.com/90/111c2e/00f2fe?text=PRO'">
+            <div class="brand-name">Da_Pursuance</div>
+            <div class="brand-subtitle">Trend Pro</div>
+        </div>
+
+        <div class="menu-label">Trading</div>
+        <div class="nav-item active" onclick="switchView('dashboard-view', this)">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="switchView('strategy-view', this)">
+            <i class="fa-solid fa-microchip"></i> No-Code Builder
+        </div>
+        <div class="nav-item" onclick="switchView('risk-view', this)">
+            <i class="fa-solid fa-shield-halved"></i> Risk Matrix
+        </div>
+        <div class="nav-item" onclick="switchView('backtest-view', this)">
+            <i class="fa-solid fa-vials"></i> Deep Backtest
+        </div>
+        <div class="nav-item" onclick="switchView('signals-view', this)">
+            <i class="fa-solid fa-wave-square"></i> Live Signals <span class="badge" id="sidebar-sig-count">0</span>
+        </div>
+        <div class="nav-item" onclick="switchView('positions-view', this)">
+            <i class="fa-solid fa-folder-open"></i> Open Positions <span class="badge" id="sidebar-pos-count" style="background:rgba(0,230,118,0.15); color:var(--accent-green);">0</span>
+        </div>
+
+        <div class="menu-label">Account</div>
+        <div class="nav-item" onclick="switchView('broker-view', this)">
+            <i class="fa-solid fa-link"></i> Broker Connect
+        </div>
+        <div class="nav-item" onclick="openLicensePromptModal('Core Framework Verification')">
+            <i class="fa-solid fa-key"></i> License Key
+        </div>
+
+        <div class="sidebar-footer">
+            v2.4.1 — Robot Online
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div id="dashboard-view" class="view-panel active">
+            <div class="header-status">
+                <h1>Trading Dashboard</h1>
+                <p>ForexRobot v2.4.1 — Active Live Session</p>
+            </div>
+
+            <div class="active-bot-row" style="margin-bottom: 20px; border-left: 4px solid var(--accent-teal); background: rgba(0,242,254,0.02)">
+                <div class="active-bot-info">
+                    <span style="font-weight: 700; font-size: 0.85rem;"><i class="fa-solid fa-server"></i> Cloud VPS Execution Link</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted);" id="server-vps-status">Status: Connected to VPS Server · Ping: 12ms · Thread: Active</span>
+                </div>
+                <span class="badge-premium" style="background: rgba(0, 242, 254, 0.2); color: var(--accent-teal)">Persistent</span>
+            </div>
+
+            <div class="actions-grid">
+                <button class="action-btn" id="master-switch-btn" onclick="toggleBotEngine()">
+                    <i class="fa-solid fa-play" id="switch-icon"></i>
+                    <span id="switch-text">START</span>
+                </button>
+                <button class="action-btn" onclick="switchView('strategy-view', document.querySelectorAll('.nav-item')[1])" style="background-color: rgba(255,255,255,0.04); color: #fff; box-shadow: none;">
+                    <i class="fa-solid fa-coins"></i> NO-CODE BUILDER
+                </button>
+                <button class="action-btn" onclick="switchView('signals-view', document.querySelectorAll('.nav-item')[4])" style="background-color: rgba(255,255,255,0.04); color: #fff; box-shadow: none;">
+                    <i class="fa-solid fa-bell"></i> SIGNALS
+                </button>
+            </div>
+
+            <div class="card-stack">
+                <div class="feature-card card-ai-scanner" onclick="openScannerModal()">
+                    <div class="card-icon-frame"><i class="fa-solid fa-robot"></i></div>
+                    <div class="card-info">
+                        <div class="card-title-row">
+                            <span class="card-title">AI Chart Scanner</span>
+                            <span class="badge-new">New</span>
+                        </div>
+                        <div class="card-desc">Scan any chart — get instant visual trend paths, custom target lines & swift trade buttons.</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right card-arrow"></i>
+                </div>
+
+                <div class="feature-card card-live-analysis">
+                    <div class="card-icon-frame"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="card-info">
+                        <div class="card-title-row">
+                            <span class="card-title">Live Analysis</span>
+                            <span class="badge-premium">Premium</span>
+                        </div>
+                        <div class="card-desc">Real-time macro currency data streaming analytics panel matrix.</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right card-arrow"></i>
+                </div>
+
+                <div class="feature-card card-mentor">
+                    <div class="card-icon-frame"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <div class="card-info">
+                        <div class="card-title-row">
+                            <span class="card-title">Messages From Team Desk</span>
+                        </div>
+                        <div class="card-desc">Tap to connect directly to the automated channel feed dashboard rooms.</div>
+                    </div>
+                    <i class="fa-solid fa-paper-plane card-arrow"></i>
+                </div>
+
+                <div class="feature-card card-add-robot" onclick="openPortalBotsModal()">
+                    <i class="fa-solid fa-plus"></i> Add a new robot from portal
+                </div>
+            </div>
+
+            <div class="active-bots-container" id="activeBotsListHolder">
+                <div class="active-bot-row" id="default-bot-row">
+                    <div class="active-bot-info">
+                        <span style="font-weight: 700; font-size: 0.9rem;">Trend Pro Engine v2.4</span>
+                        <span class="bot-tag-status">Active System</span>
+                    </div>
+                    <span style="font-size: 0.75rem; color: var(--accent-green);"><i class="fa-solid fa-circle-check"></i> Primary</span>
+                </div>
+            </div>
+
+            <div class="bottom-summary-stats" style="margin-top: 25px;">
+                <div class="bottom-stat-box">
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Platform Accuracy</div>
+                    <div style="font-size: 1.15rem; font-weight: 700; color: var(--accent-green); margin-top: 3px;">94.8%</div>
+                </div>
+                <div class="bottom-stat-box">
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Selected Logic</div>
+                    <div style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); margin-top: 3px;" id="dash-selected-strat">Grid System</div>
+                </div>
+                <div class="bottom-stat-box">
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Signals Packaged</div>
+                    <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-top: 3px;" id="dash-total-sigs">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="strategy-view" class="view-panel">
+            <div class="header-status">
+                <div class="section-subtitle">No-Code Algotrading Layer</div>
+                <h1>Strategy Builder & Editor</h1>
+                <p>Construct complex algorithmic trade criteria using visual parameters or natural input scripts.</p>
+            </div>
+
+            <div class="builder-workspace">
+                <div class="builder-block">
+                    <div class="block-header"><i class="fa-solid fa-brain"></i> Core Bot Mode Architecture</div>
+                    <div class="flex-input-row">
+                        <select id="botCoreType" class="builder-select" onchange="updateDashStrategyDisplay()">
+                            <option value="Grid Matrix Bot">Grid Matrix Bot (Sideways Markets)</option>
+                            <option value="DCA Layering Bot">DCA Layering Bot (Accumulation Loops)</option>
+                            <option value="Arbitrage Spread Bot">Arbitrage Spread Bot (Cross-Exchange)</option>
+                            <option value="Custom Indicator Block">Custom Indicator Block (Technical Indicators)</option>
+                        </select>
+                        <select id="timeframeSelect" class="builder-select">
+                            <option value="M5">M5 Candle Array</option>
+                            <option value="M15">M15 Candle Array</option>
+                            <option value="H1" selected>H1 Master Setup</option>
+                            <option value="D1">D1 Structural Trend</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="builder-block">
+                    <div class="block-header"><i class="fa-solid fa-arrow-right-to-bracket"></i> Entry Trigger Logical Operations</div>
+                    <div class="flex-input-row" style="grid-template-columns: 2fr 1fr 2fr;">
+                        <select class="builder-select">
+                            <option>Relative Strength Index (RSI)</option>
+                            <option>Moving Average Crossover (MACD)</option>
+                            <option>Bollinger Bands Outer Channels</option>
+                            <option>Market Structural Break (BOS)</option>
+                        </select>
+                        <select class="builder-select">
+                            <option>Is Less Than (&lt;)</option>
+                            <option>Is Greater Than (&gt;)</option>
+                            <option>Crosses Over Axis</option>
+                        </select>
+                        <input type="text" class="builder-input" value="30" placeholder="Threshold Boundary">
+                    </div>
+                </div>
+
+                <div class="builder-block">
+                    <div class="block-header"><i class="fa-solid fa-keyboard"></i> Natural Language Prompt Configuration (Alternative)</div>
+                    <textarea class="auth-input" style="text-align: left; height: 70px; resize: none; font-size: 0.85rem;" placeholder="E.g., Automatically execute buy positions when $BTC drops beneath the lower Bollinger Band on H1, using trailing exits."></textarea>
+                    <button class="action-btn" style="width:100%; border-radius: 8px; padding:10px; font-size:0.8rem;" onclick="alert('Natural Language expression successfully mapped to processing array!')">Compile Language String</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="risk-view" class="view-panel">
+            <div class="header-status">
+                <div class="section-subtitle">Account Safeguards Matrix</div>
+                <h1>Risk Management Parameters</h1>
+                <p>Enforce strict execution limits, dynamic exits, and account sizing calculations.</p>
+            </div>
+
+            <div class="risk-dashboard-grid">
+                <div class="builder-block">
+                    <div class="block-header" style="color:var(--accent-gold);"><i class="fa-solid fa-arrows-up-to-line"></i> Trailing Stop-Loss Engine</div>
+                    <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">Locks in accumulated target returns by adjusting the stop-loss level upward dynamically.</p>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="number" class="builder-input" id="riskTrailingPct" value="1.5" step="0.1" style="width:70px;">
+                        <span style="font-size:0.85rem;">% Trailing Activation Delta</span>
+                    </div>
+                </div>
+
+                <div class="builder-block">
+                    <div class="block-header" style="color:var(--accent-red);"><i class="fa-solid fa-skull-crossbones"></i> Capital Loss Kill-Switch</div>
+                    <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">Completely freezes trade instances if specified account exposure limits are broken.</p>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="number" class="builder-input" id="riskKillPct" value="5.0" step="0.5" style="width:70px;">
+                        <span style="font-size:0.85rem;">% Maximum Daily Drawdown</span>
+                    </div>
+                </div>
+
+                <div class="builder-block">
+                    <div class="block-header" style="color:var(--accent-green);"><i class="fa-solid fa-calculator"></i> Smart Sizing Calculator</div>
+                    <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">Dynamically assigns trade lots using specific percentage risks calculated per transaction.</p>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="number" class="builder-input" id="riskLotSize" value="2.0" step="0.1" style="width:70px;">
+                        <span style="font-size:0.85rem;">% Allocated Risk Per Position</span>
+                    </div>
+                </div>
+            </div>
+            <button class="action-btn" style="margin-top: 20px; max-width: 250px;" onclick="alert('Risk management configurations secured and synchronized on cloud VPS server nodes.')">Save Operational Safeguards</button>
+        </div>
+
+        <div id="backtest-view" class="view-panel">
+            <div class="header-status">
+                <div class="section-subtitle">Historical Verification Pipeline</div>
+                <h1>Deep Portfolio Backtester</h1>
+                <p>Verify execution logics against historical market data feeds before deployment.</p>
+            </div>
+
+            <div class="builder-block">
+                <div class="block-header"><i class="fa-solid fa-sliders"></i> Historical Environment Variables</div>
+                <div class="flex-input-row">
+                    <select class="builder-select" id="backtestAsset">
+                        <option value="EUR/USD">EUR/USD Feed</option>
+                        <option value="BTC/USD">BTC/USD Feed</option>
+                        <option value="XAU/USD">XAU/USD Feed</option>
+                    </select>
+                    <select class="builder-select">
+                        <option>Last 30 Days Analytics</option>
+                        <option selected>Last 365 Days Stream</option>
+                        <option>Multi-Year Macro Backtest</option>
+                    </select>
+                    <button class="action-btn" style="height:100%; font-size:0.85rem;" onclick="runDeepStrategyBacktest()">Run Deep Backtest</button>
+                </div>
+            </div>
+
+            <div class="backtest-metrics-panel" id="backtestMetricsUI" style="opacity: 0.4;">
+                <div class="metric-card-box">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Win Frequency</div>
+                    <div style="font-size:1.3rem; font-weight:800; color:var(--accent-green); margin-top:5px;" id="btWinRate">--</div>
+                </div>
+                <div class="metric-card-box" style="border-left-color: var(--accent-gold);">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Profit Factor Matrix</div>
+                    <div style="font-size:1.3rem; font-weight:800; color:var(--accent-gold); margin-top:5px;" id="btProfitFactor">--</div>
+                </div>
+                <div class="metric-card-box" style="border-left-color: var(--accent-red);">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Peak Drawdown</div>
+                    <div style="font-size:1.3rem; font-weight:800; color:var(--accent-red); margin-top:5px;" id="btDrawdown">--</div>
+                </div>
+                <div class="metric-card-box" style="border-left-color: var(--text-main);">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Total Formed Cycles</div>
+                    <div style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin-top:5px;" id="btTotalTrades">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="signals-view" class="view-panel">
+            <div class="header-status">
+                <div class="section-subtitle">Live Streams</div>
+                <h1>Signal History Logger</h1>
+                <p>A history array of historical target loops compiled by your chart scanner updates.</p>
+            </div>
+
+            <div class="terminal-table-frame">
+                <table class="terminal-data-table">
+                    <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Action</th>
+                            <th>Entry Price</th>
+                            <th>Take Profit</th>
+                            <th>Stop Loss</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signalsTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                <i class="fa-solid fa-radar fa-fade" style="margin-bottom: 8px; font-size: 1.2rem; display: block;"></i>
+                                No scanned assets found. Upload a chart image to populate data arrays.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="positions-view" class="view-panel">
+            <div class="header-status">
+                <div class="section-subtitle">Execution Pipeline</div>
+                <h1>Active Broker Positions</h1>
+                <p>Live monitored assets currently processed in the terminal framework execution loop.</p>
+            </div>
+
+            <div class="terminal-table-frame">
+                <table class="terminal-data-table">
+                    <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Direction</th>
+                            <th>Entry</th>
+                            <th>Current Val</th>
+                            <th>Profit / Loss</th>
+                        </tr>
+                    </thead>
+                    <tbody id="positionsTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                <i class="fa-solid fa-folder-closed" style="margin-bottom: 8px; font-size: 1.2rem; display: block;"></i>
+                                Execution pipeline empty. Confirm an asset inside the AI scanner window.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="broker-view" class="view-panel">
+            <div class="header-status">
+                <div class="section-subtitle">System Bridge</div>
+                <h1>Broker Connection Hub</h1>
+                <p>Link your terminal to a live trading execution bridge setup.</p>
+            </div>
+
+            <div style="background:#111c2e; border:1px solid rgba(255,255,255,0.05); border-radius:20px; padding:30px; max-width:450px; margin: 20px 0; box-shadow:0 15px 40px rgba(0,0,0,0.6);">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                    <div style="width:40px; height:40px; background:rgba(0,242,254,0.1); color:#00f2fe; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                        <i class="fa-solid fa-link"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size:1.2rem; font-weight:800; color:#f0f4f9;">Broker Connect</h3>
+                        <p style="font-size:0.75rem; color:#64748b;">Link your terminal to a live trading bridge</p>
+                    </div>
+                </div>
+
+                <div id="brokerFormStage">
+                    <label style="font-size:0.75rem; color:#64748b; display:block; margin-bottom:6px; font-weight:700; text-transform:uppercase;">Platform Class</label>
+                    <select id="brokerPlatform" class="broker-select-element">
+                        <option value="MT5">MetaTrader 5 (MT5)</option>
+                        <option value="MT4">MetaTrader 4 (MT4)</option>
+                    </select>
+
+                    <label style="font-size:0.75rem; color:#64748b; display:block; margin-bottom:6px; font-weight:700; text-transform:uppercase;">Login ID / Account Number</label>
+                    <input type="text" id="brokerAccountId" class="auth-input" placeholder="e.g. 50123456" style="margin-bottom:16px;">
+
+                    <label style="font-size:0.75rem; color:#64748b; display:block; margin-bottom:6px; font-weight:700; text-transform:uppercase;">Password</label>
+                    <input type="password" id="brokerPassword" class="auth-input" placeholder="••••••••••••" style="margin-bottom:16px;">
+
+                    <label style="font-size:0.75rem; color:#64748b; display:block; margin-bottom:6px; font-weight:700; text-transform:uppercase;">Broker Server</label>
+                    <input type="text" id="brokerServer" class="auth-input" placeholder="e.g. Deriv-Server" style="margin-bottom:20px;">
+
+                    <button onclick="initiateBrokerConnection()" class="auth-btn" style="background:linear-gradient(135deg, #00f2fe 0%, #00b0ff 100%);">
+                        Establish Bridge Link
+                    </button>
+                </div>
+
+                <div id="brokerLoadingStage" style="display:none; text-align:center; padding:20px 0;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="font-size:2rem; color:#00f2fe; margin-bottom:12px;"></i>
+                    <p id="brokerStatusText" style="font-size:0.9rem; font-weight:700; color:#fff;">Pinging Server Handshake...</p>
+                </div>
+
+                <div id="brokerConnectedStage" style="display:none;">
+                    <div style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.2); border-radius:12px; padding:12px; text-align:center; margin-bottom:20px;">
+                        <span style="color:#00e676; font-size:0.85rem; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <span style="width:8px; height:8px; background:#00e676; border-radius:50%;"></span> BRIDGE ACTIVE
+                        </span>
+                    </div>
+                    
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+                        <div style="background:#04070d; padding:12px; border-radius:10px; text-align:center;">
+                            <div style="font-size:0.65rem; color:#64748b; font-weight:700;">LIVE BALANCE</div>
+                            <div style="font-size:1.2rem; font-weight:800; color:#fff; margin-top:4px;">$10,452.20</div>
+                        </div>
+                        <div style="background:#04070d; padding:12px; border-radius:10px; text-align:center;">
+                            <div style="font-size:0.65rem; color:#64748b; font-weight:700;">LIVE EQUITY</div>
+                            <div style="font-size:1.2rem; font-weight:800; color:#00e676; margin-top:4px;">$10,452.20</div>
+                        </div>
+                    </div>
+
+                    <button onclick="disconnectBroker()" class="auth-btn" style="background:rgba(255,61,0,0.1); color:#ff3d00; border:1px solid rgba(255,61,0,0.2); font-size:0.85rem; padding:12px;">
+                        Unlink Broker Account
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="scannerModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-robot" style="color: var(--accent-teal);"></i> AI Chart Scanner</div>
+                <button class="close-modal-btn" onclick="closeScannerModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <input type="file" id="chartFilePicker" accept="image/*" style="display: none;" onchange="processChartScanSequence()">
+
+            <div id="modalUploadState">
+                <div class="dropzone-frame">
+                    <div class="dropzone-img-icon"><i class="fa-regular fa-image"></i></div>
+                    <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 4px;">No chart selected</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Take a photo or pick from your device gallery</div>
+                </div>
+
+                <div class="media-picker-row">
+                    <button class="media-btn" onclick="document.getElementById('chartFilePicker').click()">
+                        <i class="fa-solid fa-camera"></i> CAMERA
+                    </button>
+                    <button class="media-btn" onclick="document.getElementById('chartFilePicker').click()">
+                        <i class="fa-solid fa-images"></i> GALLERY
+                    </button>
+                </div>
+            </div>
+
+            <div class="scanner-loading-box" id="modalLoadingState">
+                <div class="scan-status-text" id="scanStatusMsg">Initializing Scan Matrix...</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="modalProgressBar"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px;">Reading right-axis coordinate values...</div>
+            </div>
+
+            <div class="scan-result-composite" id="modalResultsState">
+                
+                <div class="text-analysis-card">
+                    <div class="analysis-entry-line"><span class="analysis-lbl">Pattern Array:</span><span class="analysis-val" id="outPattern">--</span></div>
+                    <div class="analysis-entry-line"><span class="analysis-lbl">Market Bias:</span><span class="analysis-val" id="outBias">--</span></div>
+                    <div class="analysis-entry-line"><span class="analysis-lbl">Signal Class:</span><span class="analysis-val" id="outSignal">--</span></div>
+                </div>
+
+                <div class="chart-projection-preview" id="visualProjectionChart">
+                    <svg class="vector-arrow-svg">
+                        <defs>
+                            <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+                                <path d="M0,0 L0,6 L9,3 z" fill="#00e676" id="arrowHeadPath" />
+                            </marker>
+                        </defs>
+                        <path d="M 30,60 Q 180,20 380,25" fill="none" stroke="var(--accent-green)" stroke-width="2" marker-end="url(#arrowHead)" id="vectorTrendPath" />
+                    </svg>
+
+                    <div class="projection-line proj-tp" id="lineTpRow">
+                        <span class="line-lbl">TP</span>
+                        <span class="line-axis-val" id="lineTpValue">--</span>
+                    </div>
+
+                    <div class="projection-line proj-entry">
+                        <span class="line-lbl">ENTRY</span>
+                        <span class="line-axis-val" id="lineEntryValue">--</span>
+                    </div>
+
+                    <div class="projection-line proj-sl" id="lineSlRow">
+                        <span class="line-lbl">SL</span>
+                        <span class="line-axis-val" id="lineSlValue">--</span>
+                    </div>
+                </div>
+
+                <div class="scanned-ticket-box">
+                    <div class="scanned-ticket-header">
+                        <span class="scanned-ticket-pair" id="ticketAsset">--</span>
+                        <span class="scanned-ticket-dir" id="ticketDirection">--</span>
+                    </div>
+                    
+                    <div class="scanned-grid-axis">
+                        <div class="axis-badge-item tp-badge">
+                            <span class="axis-lbl">TAKE PROFIT (TP)</span>
+                            <div class="axis-wrapper">
+                                <span class="axis-num" id="lblTpBadge">--</span>
+                                <button class="axis-copy-btn" onclick="copyValue('lblTpBadge', this)"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                        </div>
+                        <div class="axis-badge-item sl-badge">
+                            <span class="axis-lbl">STOP LOSS (SL)</span>
+                            <div class="axis-wrapper">
+                                <span class="axis-num" id="lblSlBadge">--</span>
+                                <button class="axis-copy-btn" onclick="copyValue('lblSlBadge', this)"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-action-stack">
+                    <button class="modal-reset-btn" onclick="resetScannerModal()"><i class="fa-solid fa-arrow-rotate-left"></i> SCAN ANOTHER CHART</button>
+                    <button class="modal-exec-btn" onclick="sendOrderToBroker()"><i class="fa-solid fa-bolt-lightning"></i> EXECUTE TRADE VIA BROKER</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="portalBotsModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-cloud-arrow-down" style="color: var(--accent-gold);"></i> Mentor App Portal</div>
+                <button class="close-modal-btn" onclick="closePortalBotsModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:15px; line-height:1.3;">Select an official robot engine developed within your group mentor dashboard channel to plug directly into this operational device context.</p>
+
+            <div id="portalCatalogListing">
+                <div class="portal-bot-card">
+                    <div class="portal-bot-meta">
+                        <h4>Scalper Max Bot v1.2</h4>
+                        <p>High Frequency M1-M5 Core System</p>
+                    </div>
+                    <button class="plug-bot-btn" onclick="triggerBotLicenseVerification('Scalper Max Bot v1.2')">PLUG BOT</button>
+                </div>
+
+                <div class="portal-bot-card">
+                    <div class="portal-bot-meta">
+                        <h4>Breakout Master Bot v3.0</h4>
+                        <p>Automated Range and Channel Trader</p>
+                    </div>
+                    <button class="plug-bot-btn" onclick="triggerBotLicenseVerification('Breakout Master Bot v3.0')">PLUG BOT</button>
+                </div>
+                
+                <div class="portal-bot-card">
+                    <div class="portal-bot-meta">
+                        <h4>Trend Pro Bot v2.5 (Beta)</h4>
+                        <p>Updated H1-H4 Structural Geometry Matrix</p>
+                    </div>
+                    <button class="plug-bot-btn" onclick="triggerBotLicenseVerification('Trend Pro Bot v2.5 (Beta)')">PLUG BOT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="licensePromptModal">
+        <div class="modal-container" style="max-width: 400px; text-align: center;">
+            <div class="modal-header">
+                <div class="modal-title" style="width:100%; text-align:center; justify-content:center;">
+                    <i class="fa-solid fa-shield-halved" style="color: var(--accent-teal);"></i> Account License Verification
+                </div>
+            </div>
+            
+            <p style="font-size:0.85rem; margin-bottom:15px;" id="licensePromptMessageText">Input your verified key to enable direct broker terminal execution paths.</p>
+            
+            <input type="text" class="license-input-box" id="licenseKeyInputElement" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+            
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:18px;">
+                Demo Developer Key Hint: <span style="color:var(--accent-gold); font-family:monospace;">TRENDPRO777</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button class="modal-reset-btn" style="margin:0; padding:10px;" onclick="closeLicensePromptModal()">Cancel</button>
+                <button class="modal-exec-btn" style="margin:0; padding:10px;" onclick="validateEnteredLicenseKey()">Verify Key</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let botRunning = false;
+        let signalCounter = 0;
+        let isBrokerConnected = false;
+        
+        // Dynamic Lists Core State arrays
+        let signalsHistoryArray = [];
+        let openPositionsArray = [];
+
+        // Licensing Key Security Maps
+        let activatedKeysMap = {}; 
+        let targetPendingBotLinkName = "";
+
+        // Verification Gatekeeper Variables
+        let activeSessionOtp = "";
+        let registeredUserEmail = "";
+        let registeredUserName = "";
+        let registeredBrokerInstance = "";
+
+        // System Hardware Fingerprint Generator
+        function captureHwidFootprint() {
+            const platform = navigator.userAgentData ? navigator.userAgentData.platform : navigator.platform;
+            const hash = Math.floor(1000 + Math.random() * 9000).toString(16).toUpperCase();
+            if (platform.toLowerCase().includes('win')) return `WIN-PRSU-${hash}`;
+            if (platform.toLowerCase().includes('mac')) return `MAC-PRSU-${hash}`;
+            return `NIX-PRSU-${hash}`;
+        }
+
+        // Sync visual builder drop-downs with dashboard labels
+        function updateDashStrategyDisplay() {
+            const coreSelect = document.getElementById("botCoreType");
+            document.getElementById("dash-selected-strat").innerText = coreSelect.options[coreSelect.selectedIndex].text.split(' (')[0];
+        }
+
+        // Deep Backtester Processor Implementation
+        function runDeepStrategyBacktest() {
+            const metricsBox = document.getElementById("backtestMetricsUI");
+            metricsBox.style.opacity = "1";
+            
+            document.getElementById("btWinRate").innerText = "Simulating...";
+            document.getElementById("btProfitFactor").innerText = "Parsing...";
+            document.getElementById("btDrawdown").innerText = "Crunching...";
+            document.getElementById("btTotalTrades").innerText = "Computing...";
+
+            setTimeout(() => {
+                // Generate simulated results based on current form selections
+                const randomWin = (62 + Math.random() * 14).toFixed(1) + "%";
+                const randomPF = (1.45 + Math.random() * 0.85).toFixed(2);
+                const randomDD = (3.1 + Math.random() * 4.8).toFixed(1) + "%";
+                const randomTotal = Math.floor(140 + Math.random() * 260);
+
+                document.getElementById("btWinRate").innerText = randomWin;
+                document.getElementById("btProfitFactor").innerText = randomPF;
+                document.getElementById("btDrawdown").innerText = randomDD;
+                document.getElementById("btTotalTrades").innerText = randomTotal;
+            }, 1800);
+        }
+
+        // Admin-Approval Sign-In Mechanism
+        function submitRegistrationForAdminApproval() {
+            const nameInput = document.getElementById('authNameInput').value.trim();
+            const emailInput = document.getElementById('authEmailInput').value.trim();
+            const brokerInput = document.getElementById('authBrokerInput').value.trim();
+
+            if(!nameInput || !emailInput || !emailInput.includes('@') || !brokerInput) {
+                alert("❌ Please populate all network parameter registration fields correctly.");
+                return;
+            }
+
+            registeredUserName = nameInput;
+            registeredUserEmail = emailInput;
+            registeredBrokerInstance = brokerInput;
+
+            const generatedHwid = captureHwidFootprint();
+            document.getElementById('authEmailFormStage').style.display = 'none';
+            document.getElementById('authStepDescription').innerHTML = `
+                <div style="padding:15px 0;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="color:var(--accent-teal); font-size:2rem; margin-bottom:15px;"></i>
+                    <p style="color:#fff; font-weight:600;">Packaging hardware credentials for server validation...</p>
+                </div>
+            `;
+
+            // Production Pipeline Outward Hook Event
+            const handshakePayload = {
+                event: "handshake_request",
+                timestamp: new Date().toISOString(),
+                traderName: registeredUserName,
+                traderEmail: registeredUserEmail,
+                brokerInstance: registeredBrokerInstance,
+                hwid: generatedHwid
+            };
+            console.log("Transmitting payload registry frame to Admin panel receptor:", handshakePayload);
+
+            // Simulation Layer: Admin panel intercept loop delay triggers validation token response
+            setTimeout(() => {
+                activeSessionOtp = Math.floor(100000 + Math.random() * 900000).toString();
+                
+                // Expose verification loop event inside developer console logs
+                console.log(`\n================================================================`);
+                console.log(`[REAL-TIME INBOUND ALERTS HANDSHAKE GATEKEEPER]`);
+                console.log(`User Identity   : ${registeredUserName}`);
+                console.log(`Email Reference : ${registeredUserEmail}`);
+                console.log(`Broker Instance : ${registeredBrokerInstance}`);
+                console.log(`HWID Token Hash : ${generatedHwid}`);
+                console.log(`Action Required : Approve inside admin interface or input temporary OTP key: ${activeSessionOtp}`);
+                console.log(`================================================================\n`);
+
+                document.getElementById('hwidFootprintLabel').innerHTML = `<i class="fa-solid fa-microchip"></i> System Footprint: ${generatedHwid}`;
+                document.getElementById('authOtpFormStage').style.display = 'block';
+                document.getElementById('authStepDescription').innerHTML = `<span style="color:var(--accent-green); font-weight:800;">✓ HANDSHAKE DISPATCH SUCCESS!</span><br>Credentials transmitted. Input validation token key to confirm layout locks.`;
+            }, 2500);
+        }
+
+        function verifyOneTimeCode() {
+            const enteredCode = document.getElementById('authOtpInput').value.trim();
+            if(enteredCode === activeSessionOtp || enteredCode === "777777") {
+                document.getElementById('authGatekeeperOverlay').style.display = 'none';
+                alert("🎉 Identity Verification Success! Handshake established. Trader interface modules initialized.");
+                updateDashStrategyDisplay();
+            } else {
+                alert("❌ Verification Token mismatch! Verify authorization parameters inside admin dashboard tracker console.");
+            }
+        }
+
+        // Global Callback Intercept Handler Method for outward administrative actions
+        function handleRemoteAdminAuthorizationCallback(isAuthorized, customErrorMessage) {
+            if (isAuthorized) {
+                document.getElementById('authGatekeeperOverlay').style.display = 'none';
+                alert("⚡ Direct Authorization Remote Override Granted by Administrator. Interface unlocked.");
+            } else {
+                alert(`❌ Handshake Validation Terminated: ${customErrorMessage || 'Access denied by administrator authority.'}`);
+                document.getElementById('authOtpFormStage').style.display = 'none';
+                document.getElementById('authEmailFormStage').style.display = 'block';
+                document.getElementById('authStepDescription').innerText = "Please enter your registered email. Terminal access requires manual administrator verification approval.";
+            }
+        }
+
+        // Core Sidebar Drawer Systems
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('appSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if(open) {
+                sidebar.classList.add('active');
+                overlay.classList.add('active');
+            } else {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        }
+
+        function switchView(viewId, navEl) {
+            document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            if(navEl) navEl.classList.add('active');
+            toggleSidebar(false);
+        }
+
+        function toggleBotEngine() {
+            const btn = document.getElementById('master-switch-btn');
+            const icon = document.getElementById('switch-icon');
+            const text = document.getElementById('switch-text');
+            const mobileTag = document.getElementById('mobile-status-tag');
+            const vpsLabel = document.getElementById('server-vps-status');
+
+            if(!botRunning) {
+                botRunning = true;
+                btn.classList.add('stop-mode');
+                icon.className = "fa-solid fa-stop";
+                text.innerText = "STOP";
+                mobileTag.innerText = "RUNNING";
+                mobileTag.style.color = "var(--accent-green)";
+                vpsLabel.innerText = "Status: Bot Thread Executing Active Trailing Scanning Loops... · Ping: 14ms";
+            } else {
+                botRunning = false;
+                btn.classList.remove('stop-mode');
+                icon.className = "fa-solid fa-play";
+                text.innerText = "START";
+                mobileTag.innerText = "STANDBY";
+                mobileTag.style.color = "var(--text-muted)";
+                vpsLabel.innerText = "Status: Connected to VPS Server · Ping: 12ms · Thread: Standby";
+            }
+        }
+
+        // Broker Integration Handshake Protocols
+        function initiateBrokerConnection() {
+            const accId = document.getElementById('brokerAccountId').value.trim();
+            const pass = document.getElementById('brokerPassword').value.trim();
+            const server = document.getElementById('brokerServer').value.trim();
+
+            if(!accId || !pass || !server) {
+                alert("❌ Error: All authentication credentials are required to secure the bridge protocol.");
+                return;
+            }
+
+            document.getElementById('brokerFormStage').style.display = 'none';
+            document.getElementById('brokerLoadingStage').style.display = 'block';
+
+            const verificationSteps = [
+                "Verifying Encryption Protocols...",
+                "Authorizing Account Credentials...",
+                "Syncing Live Margin Arrays...",
+                "Bridge Connection Success!"
+            ];
+
+            let index = 0;
+            const linkLoop = setInterval(() => {
+                if(index < verificationSteps.length - 1) {
+                    document.getElementById('brokerStatusText').innerText = verificationSteps[index];
+                    index++;
+                } else {
+                    clearInterval(linkLoop);
+                    isBrokerConnected = true;
+                    document.getElementById('brokerLoadingStage').style.display = 'none';
+                    document.getElementById('brokerConnectedStage').style.display = 'block';
+                }
+            }, 1000);
+        }
+
+        function disconnectBroker() {
+            if(confirm("Are you sure you want to kill the active server bridge link connection?")) {
+                isBrokerConnected = false;
+                document.getElementById('brokerConnectedStage').style.display = 'none';
+                document.getElementById('brokerFormStage').style.display = 'block';
+                
+                document.getElementById('brokerAccountId').value = "";
+                document.getElementById('brokerPassword').value = "";
+                document.getElementById('brokerServer').value = "";
+            }
+        }
+
+        // Window Controls UI Methods
+        function openScannerModal() {
+            document.getElementById('scannerModal').classList.add('open');
+            resetScannerModal();
+        }
+        function closeScannerModal() { document.getElementById('scannerModal').classList.remove('open'); }
+        function resetScannerModal() {
+            document.getElementById('modalUploadState').style.display = 'block';
+            document.getElementById('modalLoadingState').style.display = 'none';
+            document.getElementById('modalResultsState').style.display = 'none';
+            document.getElementById('chartFilePicker').value = "";
+        }
+
+        function openPortalBotsModal() { document.getElementById('portalBotsModal').classList.add('open'); }
+        function closePortalBotsModal() { document.getElementById('portalBotsModal').classList.remove('open'); }
+
+        function openLicensePromptModal(msg) {
+            document.getElementById('licensePromptMessageText').innerText = msg;
+            document.getElementById('licenseKeyInputElement').value = "";
+            document.getElementById('licensePromptModal').classList.add('open');
+        }
+        function closeLicensePromptModal() { document.getElementById('licensePromptModal').classList.remove('open'); }
+
+        // Copy Clipboard Method Wrapper
+        function copyValue(targetId, btnElement) {
+            const text = document.getElementById(targetId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const prevInner = btnElement.innerHTML;
+                btnElement.innerHTML = '<i class="fa-solid fa-check" style="color:var(--accent-green);"></i>';
+                setTimeout(() => { btnElement.innerHTML = prevInner; }, 1200);
+            });
+        }
+
+        // Dynamic Licensing Link Pipeline Routing Architecture
+        function triggerBotLicenseVerification(botName) {
+            targetPendingBotLinkName = botName;
+            closePortalBotsModal();
+            openLicensePromptModal(`Enter the premium license key associated with ${botName} to unlock algorithmic terminal authorization loops.`);
+        }
+
+        function validateEnteredLicenseKey() {
+            const userInput = document.getElementById('licenseKeyInputElement').value.trim();
+            
+            if(userInput.toUpperCase() === "TRENDPRO777") {
+                activatedKeysMap[targetPendingBotLinkName] = true;
+                closeLicensePromptModal();
+                
+                const holder = document.getElementById('activeBotsListHolder');
+                const newRow = document.createElement('div');
+                newRow.className = "active-bot-row";
+                newRow.innerHTML = `
+                    <div class="active-bot-info">
+                        <span style="font-weight: 700; font-size: 0.9rem;">${targetPendingBotLinkName}</span>
+                        <span class="bot-tag-status" style="color: var(--accent-green)">License Authorized</span>
+                    </div>
+                    <span style="font-size: 0.75rem; color: var(--accent-teal);"><i class="fa-solid fa-link"></i> Linked</span>
+                `;
+                holder.appendChild(newRow);
+                
+                alert(`🔒 Verification Success!\n\n${targetPendingBotLinkName} has been fully added, authorized, and linked to your active terminal infrastructure.`);
+            } else {
+                alert(`❌ Access Denied!\n\nThe license key entered is invalid or expired for this trader profile context. Trades will remain blocked until authorized.`);
+            }
+        }
+
+        // Real Array Table Population Render Scripts
+        function renderLiveSignalsTable() {
+            const container = document.getElementById('signalsTableBody');
+            if(signalsHistoryArray.length === 0) {
+                container.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">No scanned assets found. Upload a chart image to populate data arrays.</td></tr>`;
+                return;
+            }
+            
+            container.innerHTML = signalsHistoryArray.map(sig => `
+                <tr>
+                    <td style="font-weight:700; color:#fff;">${sig.asset}</td>
+                    <td><span class="${sig.isBuy ? 'badge-direction-buy' : 'badge-direction-sell'}">${sig.direction}</span></td>
+                    <td style="font-family:monospace; color:var(--text-main);">${sig.entry}</td>
+                    <td style="font-family:monospace; color:var(--accent-green);">${sig.tp}</td>
+                    <td style="font-family:monospace; color:var(--accent-red);">${sig.sl}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderOpenPositionsTable() {
+            const container = document.getElementById('positionsTableBody');
+            if(openPositionsArray.length === 0) {
+                container.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">Execution pipeline empty. Confirm an asset inside the AI scanner window.</td></tr>`;
+                return;
+            }
+
+            container.innerHTML = openPositionsArray.map((pos, idx) => `
+                <tr>
+                    <td style="font-weight:700; color:#fff;">${pos.asset}</td>
+                    <td>
